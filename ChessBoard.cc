@@ -258,6 +258,19 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     {
         delete board[toRow][toColumn];
     }
+    else if (piece->getType() == Pawn && fromColumn != toColumn)
+    {
+        delete board[fromRow][toColumn];
+        board[fromRow][toColumn] = nullptr;
+    }
+
+    enPassantRow = -1;
+    enPassantCol = -1;
+    if (piece->getType() == Pawn && (toRow - fromRow == 2 || toRow - fromRow == -2))
+    {
+        enPassantRow = (fromRow + toRow) / 2;
+        enPassantCol = fromColumn;
+    }
 
     // Move the piece to its new position
     board[toRow][toColumn] = piece;
@@ -329,6 +342,13 @@ bool ChessBoard::wouldLeaveKingInCheck(int fromRow, int fromCol, int toRow, int 
     ChessPiece *moving =board[fromRow][fromCol];
     ChessPiece *captured= board[toRow][toCol];
 
+    ChessPiece *passed = nullptr;
+    if (moving->getType() == Pawn && fromCol != toCol && captured == nullptr)
+    {
+        passed = board[fromRow][toCol];
+        board[fromRow][toCol] = nullptr;
+    }
+
     board[toRow][toCol] = moving;
     board[fromRow][fromCol] = nullptr;
     moving->setPosition(toRow, toCol);
@@ -340,6 +360,11 @@ bool ChessBoard::wouldLeaveKingInCheck(int fromRow, int fromCol, int toRow, int 
     board[fromRow][fromCol] =moving;
     board[toRow][toCol] = captured;
     moving->setPosition(fromRow, fromCol);
+
+    if (passed != nullptr)
+    {
+        board[fromRow][toCol] = passed;
+    }
 
     return inCheck;
 }

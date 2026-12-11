@@ -15,6 +15,8 @@ namespace Student
         int numRows = 0;
         int numCols = 0;
         Color turn = White;
+        int enPassantRow = -1;
+        int enPassantCol = -1;
 
         bool inBounds(int r, int c);
         bool isKingInCheck(Color color);
@@ -58,6 +60,8 @@ namespace Student
          * Pointer to a piece.
          */
         ChessPiece *getPiece(int r, int c) { return board.at(r).at(c); }
+
+        bool isEnPassantSquare(int r, int c) { return r == enPassantRow && c == enPassantCol; }
 
         /**
          * @brief

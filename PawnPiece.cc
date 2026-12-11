@@ -43,7 +43,18 @@ bool PawnPiece::canMoveToLocation(int toRow, int toColumn)
 
     if ((dCol == 1 || dCol == -1) && dRow == forward)
     {
-        return target != nullptr && target->getColor() != color;
+        if (target != nullptr)
+        {
+            return target->getColor() != color;
+        }
+
+        if (board.isEnPassantSquare(toRow, toColumn))
+        {
+            ChessPiece *passed = board.getPiece(row, toColumn);
+            return passed != nullptr && passed->getType() == Pawn && passed->getColor() != color;
+        }
+
+        return false;
     }
         
 
