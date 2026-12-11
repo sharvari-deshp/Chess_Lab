@@ -3,6 +3,9 @@
 #include "RookPiece.hh"
 #include "BishopPiece.hh"
 #include "KingPiece.hh"
+//chess lab extra credit 1
+#include "KnightPiece.hh"
+#include "QueenPiece.hh"
 
 using Student::ChessBoard;
 
@@ -196,6 +199,14 @@ void ChessBoard::createChessPiece(Color color, Type type, int row, int column)
     else if (type == King)
     {
         newPiece = new KingPiece(*this, color, row, column);
+    }
+    else if (type == Knight)
+    {
+        newPiece = new Student::KnightPiece(*this, color, row, column);
+    }
+    else if (type == Queen)
+    {
+        newPiece = new Student::QueenPiece(*this, color, row, column);
     }
     else
     {
