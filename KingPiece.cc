@@ -21,6 +21,13 @@ bool KingPiece::canMoveToLocation(int toRow, int toColumn)
         return false;
     }
 
+    //two column move along the row
+    //calls canCastle
+    if (dRow == 0 && (dCol == 2 || dCol == -2))
+    {
+        return getBoard().canCastle(getRow(), getColumn(), toRow, toColumn);
+    }
+
     // King can only move one square in any direction
     if (dRow > 1 || dRow < -1 || dCol > 1 || dCol < -1)
     {

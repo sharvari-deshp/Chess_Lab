@@ -15,6 +15,7 @@
     Type type;
     int row;
     int column;
+    bool moved = false;
 
     void setType(Type newType);
     bool canLandOn(int toRow, int toColumn);
@@ -23,6 +24,13 @@
   public:
 
     ChessBoard &getBoard() { return board; }
+
+    bool hasMoved() { 
+      return moved; 
+    }
+    void setMoved() { 
+      moved = true; 
+    }
 
     bool isPathClear(int toRow, int toColumn);
     /**

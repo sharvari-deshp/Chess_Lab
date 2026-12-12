@@ -63,6 +63,8 @@ namespace Student
 
         bool isEnPassantSquare(int r, int c) { return r == enPassantRow && c == enPassantCol; }
 
+        bool canCastle(int fromRow, int fromColumn, int toRow, int toColumn);
+
         /**
          * @brief
          * Allocates memory for a new chess piece and assigns its

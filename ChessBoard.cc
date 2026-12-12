@@ -277,6 +277,23 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     board[fromRow][fromColumn] = nullptr;
 
     piece->setPosition(toRow, toColumn);
+    piece->setMoved();
+
+    if (piece->getType() == King && (toColumn - fromColumn == 2 || toColumn - fromColumn == -2))
+    {
+        int step = (toColumn > fromColumn) ? 1 : -1;
+        int rookCol = toColumn + step;
+        while (board[fromRow][rookCol] == nullptr)
+        {
+        rookCol+=step;
+        }
+
+        ChessPiece *rook = board[fromRow][rookCol];
+        board[fromRow][fromColumn + step] = rook;
+        board[fromRow][rookCol] = nullptr;
+        rook -> setPosition(fromRow, fromColumn+step);
+        rook -> setMoved();
+    }
 
     //pawn promotion - extra credit 2
     if (piece->getType() == Pawn)
@@ -297,6 +314,85 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     turn = (turn == White) ? Black : White;
 
     return true;
+}
+
+bool ChessBoard::canCastle(int fromRow, int fromColumn, int toRow, int toColumn)
+{
+    if (!inBounds(fromRow, fromColumn) || !inBounds(toRow, toColumn))
+    {
+        return false;
+    }
+    else if (fromRow != toRow)
+    {
+        return false; 
+    }
+
+    ChessPiece *king = board[fromRow][fromColumn];
+    if (king == nullptr || king->getType() != King || king->hasMoved())
+    {return false;}
+
+    int step; 
+    if (toColumn > fromColumn)
+    {
+        step = 1; 
+    }
+    else if (toColumn <= fromColumn)
+    {
+        step = -1; 
+    }
+    int skipCol = fromColumn + step;
+
+    if (board[fromRow][skipCol] != nullptr || board[toRow][toColumn] != nullptr)
+    {
+        return false;
+    }
+
+    int rookCol = toColumn+step;
+
+    while (inBounds(fromRow, rookCol) && board[fromRow][rookCol] == nullptr)
+    {
+        rookCol += step;
+    }
+
+    if (!inBounds(fromRow, rookCol))
+    {
+        return false;
+    }
+
+    ChessPiece *rook = board[fromRow][rookCol];
+    
+    if (rook->getType() != Rook || rook->getColor() != king->getColor() || rook->hasMoved())
+    {
+        return false;
+    }
+
+    if (isKingInCheck(king->getColor()))
+    {
+        return false;
+    }
+
+    if (wouldLeaveKingInCheck(fromRow, fromColumn, fromRow, skipCol))
+    {
+        return false;
+    }
+
+    board[fromRow][toColumn] = king;
+    board[fromRow][fromColumn] = nullptr;
+    board[fromRow][skipCol] = rook;
+    board[fromRow][rookCol] = nullptr;
+    king->setPosition(fromRow, toColumn);
+    rook->setPosition(fromRow, skipCol);
+
+    bool inCheck = isKingInCheck(king->getColor());
+
+    board[fromRow][fromColumn] = king;
+    board[fromRow][toColumn] = nullptr;
+    board[fromRow][rookCol] = rook;
+    board[fromRow][skipCol] = nullptr;
+    king->setPosition(fromRow, fromColumn);
+    rook->setPosition(fromRow, rookCol);
+
+    return !inCheck;
 }
 
 bool ChessBoard::isPieceUnderThreat(int row, int column)
