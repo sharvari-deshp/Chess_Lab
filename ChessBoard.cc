@@ -278,6 +278,21 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
 
     piece->setPosition(toRow, toColumn);
 
+    //pawn promotion - extra credit 2
+    if (piece->getType() == Pawn)
+    {
+        //white piece and it reaches opposite side
+        if ((piece->getColor() == White && toRow == 0) )
+        {
+            createChessPiece(piece->getColor(), Queen, toRow, toColumn);
+        }
+        //black piece and it reaches opposite side
+        else if ((piece->getColor() == Black && toRow == numRows - 1))
+        {
+        createChessPiece(piece->getColor(), Queen, toRow, toColumn);
+        }
+    }
+
     // Switch turns
     turn = (turn == White) ? Black : White;
 
