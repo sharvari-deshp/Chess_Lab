@@ -21,6 +21,8 @@ namespace Student
         bool inBounds(int r, int c);
         bool isKingInCheck(Color color);
         bool wouldLeaveKingInCheck(int fromRow, int fromCol, int toRow, int toCol);
+        int pieceValue(Type type);
+        int countLegalMoves(Color color);
         /**
          * @brief
          * A 2D vector of pointers to ChessPiece objects.
@@ -64,6 +66,9 @@ namespace Student
         bool isEnPassantSquare(int r, int c) { return r == enPassantRow && c == enPassantCol; }
 
         bool canCastle(int fromRow, int fromColumn, int toRow, int toColumn);
+
+        float scoreBoard();
+        float getHighestNextScore();
 
         /**
          * @brief

@@ -279,7 +279,7 @@ bool ChessBoard::movePiece(int fromRow, int fromColumn, int toRow, int toColumn)
     piece->setPosition(toRow, toColumn);
     piece->setMoved();
 
-    if (piece->getType() == King && (toColumn - fromColumn == 2 || toColumn - fromColumn == -2))
+    if (piece->getType() == King&&(toColumn- fromColumn == 2 || toColumn - fromColumn == -2))
     {
         int step = (toColumn > fromColumn) ? 1 : -1;
         int rookCol = toColumn + step;
@@ -478,4 +478,164 @@ bool ChessBoard::wouldLeaveKingInCheck(int fromRow, int fromCol, int toRow, int 
     }
 
     return inCheck;
+}
+
+//values per piece for scoring purposes
+int ChessBoard::pieceValue(Type type)
+{
+    if (type == King)
+    {
+        return 200;
+    }
+    else if ( type == Queen )
+    {
+        return 9;
+    }
+    else if (type == Rook)
+    {
+        return 5;
+    }
+    else if (type == Knight)
+    {
+        return 3;
+    }
+    else if (type == Bishop)
+    {
+        return 3; 
+    }
+    else if (type == Pawn)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+int ChessBoard::countLegalMoves(Color color)
+{
+    int count = 0;
+    for (int fromRow = 0; fromRow < numRows; fromRow++)
+    {
+        for (int fromCol = 0; fromCol < numCols; fromCol++)
+        {
+            ChessPiece *piece = board[fromRow][fromCol];
+            if (piece == nullptr || piece->getColor() != color)
+            {
+                continue;
+            }
+
+            for (int toRow = 0; toRow < numRows; toRow++)
+            {
+                for (int toCol = 0; toCol < numCols; toCol++)
+                {
+                    ChessPiece *target = board[toRow][toCol];
+                    if (target != nullptr && target->getType() == King)
+                    {
+                        continue;
+                    }
+
+                    if (isValidMove(fromRow, fromCol, toRow, toCol))
+                    {
+                        count++;
+                    }
+                }
+            }
+        }
+    }
+    return count;
+}
+
+float ChessBoard::scoreBoard()
+{
+    Color opponent = (turn == White) ? Black : White;
+
+    int material = 0;
+    for (int r = 0; r < numRows; r++)
+    {
+        for (int c = 0; c < numCols; c++)
+        {
+            ChessPiece *piece = board[r][c];
+            if (piece == nullptr)
+            {
+                continue;
+            }
+
+            if (piece->getColor() == turn)
+            {
+                material += pieceValue(piece->getType());
+            }
+            else
+            {
+                material -= pieceValue(piece->getType());
+            }
+        }
+    }
+
+    int moves = countLegalMoves(turn) - countLegalMoves(opponent);
+
+    return material + 0.1f * moves;
+}
+
+float ChessBoard::getHighestNextScore()
+{
+    bool found = false;
+    float best = 0;
+
+    for (int fromRow = 0; fromRow < numRows; fromRow++)
+    {
+        for (int fromCol = 0; fromCol < numCols; fromCol++)
+        {
+            ChessPiece *piece = board[fromRow][fromCol];
+            if (piece == nullptr || piece->getColor() != turn)
+            {
+                continue;
+            }
+
+            for (int toRow = 0; toRow < numRows; toRow++)
+            {
+                for (int toCol = 0; toCol < numCols; toCol++)
+                {
+                    if (!isValidMove(fromRow, fromCol, toRow, toCol))
+                    {
+                        continue;
+                    }
+
+                    ChessBoard copy(numRows, numCols);
+                    for (int r = 0; r < numRows; r++)
+                    {
+                        for (int c = 0; c < numCols; c++)
+                        {
+                            ChessPiece *original = board[r][c];
+                            if (original != nullptr)
+                            {
+                                copy.createChessPiece(original->getColor(), original->getType(), r, c);
+                                if (original->hasMoved())
+                                {
+                                    copy.board[r][c]->setMoved();
+                                }
+                            }
+                        }
+                    }
+                    copy.turn = turn;
+                    copy.enPassantRow = enPassantRow;
+                    copy.enPassantCol = enPassantCol;
+
+                    copy.movePiece(fromRow, fromCol, toRow, toCol);
+                    copy.turn = turn;
+
+                    float score = copy.scoreBoard();
+                    if (!found || score > best)
+                    {
+                        best = score;
+                        found = true;
+                    }
+                }
+            }
+        }
+    }
+
+    if (!found)
+    {
+        return scoreBoard();
+    }
+    return best;
 }
